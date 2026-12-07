@@ -198,6 +198,12 @@
     "color": "default"
   },
   {
+    "id": "a05ee0fb-cb7f-4efc-822c-93d3daf3139a",
+    "name": "NEXTrade",
+    "url": "https://www.nextrade.co.kr/menu/transactionStatusMain/menuList.do",
+    "color": "default"
+  },
+  {
     "id": "2a4798f9-024b-4e62-8a17-b2c77722623d",
     "name": "Hyperliquid",
     "url": "https://app.hyperliquid.xyz/trade/",

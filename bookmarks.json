@@ -24,6 +24,12 @@
     "color": "orange"
   },
   {
+    "id": "b59ec157-8474-48cb-9fc3-6e647c42a55e",
+    "name": "After Market Rally",
+    "url": "http://168.110.38.90:8504/",
+    "color": "orange"
+  },
+  {
     "id": "07-beforesunrise-8507",
     "name": "Before Sunrise",
     "url": "http://168.110.38.90:8507/",
@@ -34,6 +40,12 @@
     "name": "Market Watch",
     "url": "http://168.110.38.90:8506/",
     "color": "orange"
+  },
+  {
+    "id": "1ec0e651-ffb5-4511-9450-f69434da9da8",
+    "name": "Screening Hub",
+    "url": "http://168.110.38.90:8550/",
+    "color": "green"
   },
   {
     "id": "26c469bf-65cf-45e6-8e08-8105a8fc000f",
@@ -51,12 +63,6 @@
     "id": "36cd117a-8be0-4373-ba3d-d4c245eac6f0",
     "name": "David Ryan",
     "url": "http://168.110.38.90:8522/",
-    "color": "green"
-  },
-  {
-    "id": "b59ec157-8474-48cb-9fc3-6e647c42a55e",
-    "name": "After Market Rally",
-    "url": "http://168.110.38.90:8504/",
     "color": "green"
   },
   {

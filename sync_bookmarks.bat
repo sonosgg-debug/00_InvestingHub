@@ -31,7 +31,7 @@ if !ERRORLEVEL! equ 0 (
 
 echo.
 echo [3/3] Syncing to Oracle Server (168.110.38.90:8500)...
-python scripts\sync_to_oracle.py "00 Bookmarks"
+python scripts\sync_to_oracle.py 00
 
 echo.
 echo =========================================================

@@ -23,7 +23,7 @@ import streamlit as st
 FAVICON_PATH = os.path.join(os.path.dirname(__file__), "favicon.png")
 
 st.set_page_config(
-    page_title="Gateway to Investing - 玄之又玄 衆妙之門",
+    page_title="Quant Investing Hub - 玄之又玄 衆妙之門",
     page_icon=FAVICON_PATH if os.path.exists(FAVICON_PATH) else None,
     layout="wide",
     initial_sidebar_state="expanded"

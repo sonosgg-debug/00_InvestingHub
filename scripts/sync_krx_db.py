@@ -5,7 +5,7 @@
 KRX 캐시 데이터베이스 동기화 도구 (sync_krx_db.py)
 ===============================================================================
 - 역할: 오라클 서버에서 매일 새벽 03:40에 수집/축적된 krx_market_cache.db를
-        로컬 PC(00 Bookmarks/data/krx_market_cache.db)로 안전하게 다운로드 및 동기화.
+        로컬 PC(00 InvestingHub/data/krx_market_cache.db)로 안전하게 다운로드 및 동기화.
 - 특징:
   * 서버에서 PRAGMA wal_checkpoint(TRUNCATE)를 사전 실행하여 WAL 파일 병합 후 전송
   * 전송 완료 후 로컬 DB의 테이블별 데이터 건수 및 최신 일자 즉시 검증
@@ -20,9 +20,10 @@ import subprocess
 from pathlib import Path
 from datetime import datetime
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+APP_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = APP_DIR.parent
 KEY_FILE = ROOT_DIR / "00 API Key" / "ssh-key-2026-10-24.key"
-LOCAL_DATA_DIR = ROOT_DIR / "00 Bookmarks" / "data"
+LOCAL_DATA_DIR = APP_DIR / "data"
 LOCAL_DB_FILE = LOCAL_DATA_DIR / "krx_market_cache.db"
 
 HOST_IP = "168.110.38.90"

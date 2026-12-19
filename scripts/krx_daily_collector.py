@@ -45,7 +45,7 @@ if IS_SERVER:
     LOG_FILE = SCRIPT_DIR / "krx_collector.log"
     ENV_PATH = BASE_DIR / ".env"
 else:
-    BASE_DIR = Path(r"D:\AI Investing\00 Bookmarks")
+    BASE_DIR = SCRIPT_DIR.parent
     DATA_DIR = BASE_DIR / "data"
     DB_PATH = DATA_DIR / "krx_market_cache.db"
     LOG_FILE = SCRIPT_DIR / "krx_collector.log"
@@ -236,12 +236,15 @@ def get_db_connection():
 def init_database():
     conn = get_db_connection()
     with conn:
-        # 1) 지수 기본지표 (PER, PBR, 배당수익률, 종가)
+        # 1) 지수 기본지표 (PER, PBR, 배당수익률, OHLC)
         conn.execute("""
         CREATE TABLE IF NOT EXISTS index_fundamentals (
             date TEXT NOT NULL,
             ticker TEXT NOT NULL,
             name TEXT NOT NULL,
+            open REAL,
+            high REAL,
+            low REAL,
             close REAL,
             change REAL,
             rate REAL,
@@ -253,6 +256,11 @@ def init_database():
             PRIMARY KEY (date, ticker)
         );
         """)
+        # 기존 DB 스키마 호환성 마이그레이션 (open, high, low 컬럼 자동 추가)
+        existing_cols = {r[1] for r in conn.execute("PRAGMA table_info(index_fundamentals)").fetchall()}
+        for col_name in ("open", "high", "low"):
+            if col_name not in existing_cols:
+                conn.execute(f"ALTER TABLE index_fundamentals ADD COLUMN {col_name} REAL")
 
         # 2) 시장 ADR / 등락 종목 수
         conn.execute("""
@@ -459,13 +467,21 @@ def collect_index_fundamentals(target_date, force=False):
                 if len(vk_rows) > 0:
                     row = vk_rows[0]
                     close_p = float(str(row.get('CLSPRC_IDX', 0)).replace(',', ''))
-                    rate = float(str(row.get('FLUC_RT', 0)).replace(',', ''))
+                    open_p = float(str(row.get('OPNPRC_IDX') or close_p).replace(',', ''))
+                    high_p = float(str(row.get('HGPRC_IDX') or close_p).replace(',', ''))
+                    low_p = float(str(row.get('LWPRC_IDX') or close_p).replace(',', ''))
+                    change_v = float(str(row.get('PRV_DD_CMPR') or 0).replace(',', ''))
+                    rate_raw = row.get('UPDN_RATE') if row.get('UPDN_RATE') not in (None, '') else row.get('FLUC_RT', 0)
+                    rate = float(str(rate_raw or 0).replace(',', ''))
+                    if str(row.get('FLUC_TP_CD', '')) == '2':
+                        change_v = -abs(change_v)
+                        rate = -abs(rate)
                     with conn:
                         conn.execute("""
                         INSERT OR REPLACE INTO index_fundamentals
-                        (date, ticker, name, close, change, rate, per, fwd_per, pbr, div_yield, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """, (target_date, "VKOSPI", "코스피 200 변동성지수", close_p, 0.0, rate, 0.0, 0.0, 0.0, 0.0, now_str))
+                        (date, ticker, name, open, high, low, close, change, rate, per, fwd_per, pbr, div_yield, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """, (target_date, "VKOSPI", "코스피 200 변동성지수", open_p, high_p, low_p, close_p, change_v, rate, 0.0, 0.0, 0.0, 0.0, now_str))
                     collected_rows += 1
         except Exception as e:
             print(f"[{job}] VKOSPI query notice: {e}")

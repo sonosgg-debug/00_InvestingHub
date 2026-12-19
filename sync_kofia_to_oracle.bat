@@ -9,6 +9,8 @@ echo.
 
 if exist "scripts\sync_kofia_to_oracle.py" (
     python "scripts\sync_kofia_to_oracle.py" %*
+) else if exist "00 InvestingHub\scripts\sync_kofia_to_oracle.py" (
+    python "00 InvestingHub\scripts\sync_kofia_to_oracle.py" %*
 ) else (
     python "00 Bookmarks\scripts\sync_kofia_to_oracle.py" %*
 )

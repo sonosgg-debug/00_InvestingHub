@@ -31,9 +31,10 @@ from pathlib import Path
 import requests
 
 KST = timezone(timedelta(hours=9))
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+APP_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = APP_DIR.parent
 KEY_FILE = ROOT_DIR / "00 API Key" / "ssh-key-2026-10-24.key"
-LOCAL_DB_FILE = ROOT_DIR / "00 Bookmarks" / "data" / "krx_market_cache.db"
+LOCAL_DB_FILE = APP_DIR / "data" / "krx_market_cache.db"
 LOG_FILE = Path(__file__).resolve().parent / "kofia_sync.log"
 
 HOST_IP = "168.110.38.90"

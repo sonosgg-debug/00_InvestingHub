@@ -9,6 +9,8 @@ echo.
 
 if exist "scripts\sync_krx_db.py" (
     python "scripts\sync_krx_db.py"
+) else if exist "00 InvestingHub\scripts\sync_krx_db.py" (
+    python "00 InvestingHub\scripts\sync_krx_db.py"
 ) else (
     python "00 Bookmarks\scripts\sync_krx_db.py"
 )

@@ -16,8 +16,9 @@ import tempfile
 from pathlib import Path
 
 # Paths
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-BOOKMARKS_DIR = ROOT_DIR / "00 Bookmarks"
+APP_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = APP_DIR.parent
+HUB_FOLDER_NAME = APP_DIR.name
 KEY_FILE = ROOT_DIR / "00 API Key" / "ssh-key-2026-10-24.key"
 HOST_IP = "168.110.38.90"
 USER = "ubuntu"
@@ -27,7 +28,7 @@ EXCLUDE_NAMES = {".git", "venv", ".venv", "__pycache__", ".pytest_cache", ".clau
 
 # All supported applications
 APP_MAPPING = [
-    ("00 Bookmarks", "00_Bookmarks", 8500),
+    (HUB_FOLDER_NAME, "00_Bookmarks", 8500),
     ("01 MarketOverview2", "01_MarketOverview2", 8501),
     ("02 MarketBriefing", "02_MarketBriefing", 8502),
     ("03 MarketBalance", "03_MarketBalance", 8503),
@@ -154,7 +155,8 @@ def main():
         print("  python scripts/sync_to_oracle.py 06")
         print("  python scripts/sync_to_oracle.py 21")
         print("  python scripts/sync_to_oracle.py 39")
-        print("  python scripts/sync_to_oracle.py '00 Bookmarks'")
+        print("  python scripts/sync_to_oracle.py 00")
+        print("  python scripts/sync_to_oracle.py '00 InvestingHub'")
         print("=" * 60)
         sys.exit(0)
 
@@ -167,9 +169,15 @@ def main():
         print(f"\n[SUMMARY] {success_count}/{len(APP_MAPPING)} applications synced successfully!")
     else:
         # Match target
+        hub_aliases = {"00", "00 bookmarks", "00 investinghub", "bookmarks", "investinghub"}
         matched = []
         for src, dst, port in APP_MAPPING:
-            if target_arg.lower() in src.lower() or target_arg.lower() == src.split()[0] or target_arg == str(port):
+            if (
+                target_arg.lower() in src.lower()
+                or target_arg.lower() == src.split()[0]
+                or target_arg == str(port)
+                or (port == 8500 and target_arg.lower() in hub_aliases)
+            ):
                 matched.append((src, dst, port))
 
         if not matched:

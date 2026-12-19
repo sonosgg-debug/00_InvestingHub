@@ -35,7 +35,7 @@ def get_default_paths():
             base_dir / "06 MarketWatch" / ".env",
             base_dir / "99 InvestingwithAI" / ".env",
         ]
-        log_file = base_dir / "00 Bookmarks" / "scripts" / "kis_token_manager.log"
+        log_file = Path(__file__).resolve().parent / "kis_token_manager.log"
     else:
         base_dir = Path("/home/ubuntu/apps")
         token_file = base_dir / "kis_token.json"

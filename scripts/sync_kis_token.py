@@ -115,7 +115,7 @@ def sync_from_oracle():
             pass
 
     print("[FALLBACK] Attempting local token issuance via Central Token Manager...")
-    manager_script = ROOT_DIR / "00 Bookmarks" / "scripts" / "kis_token_manager.py"
+    manager_script = Path(__file__).resolve().parent / "kis_token_manager.py"
     res_mgr = subprocess.run([sys.executable, str(manager_script)])
     return res_mgr.returncode == 0
 

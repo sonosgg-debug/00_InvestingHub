@@ -42,6 +42,12 @@
     "color": "orange"
   },
   {
+    "id": "55ae6498-a3fc-47ab-af4b-ab635474e1ac",
+    "name": "기간별 수익률 순위",
+    "url": "http://168.110.38.90:8530",
+    "color": "green"
+  },
+  {
     "id": "1ec0e651-ffb5-4511-9450-f69434da9da8",
     "name": "Screening Hub",
     "url": "http://168.110.38.90:8550/",

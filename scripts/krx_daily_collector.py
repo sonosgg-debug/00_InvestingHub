@@ -50,109 +50,24 @@ else:
     DB_PATH = DATA_DIR / "krx_market_cache.db"
     LOG_FILE = SCRIPT_DIR / "krx_collector.log"
     ENV_PATH = Path(r"D:\AI Investing\01 MarketOverview2\.env")
-    ALT_KEY_PATH = Path(r"D:\AI Investing\00 API Key\KRX ID&PW.txt")
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# KRX 자격 증명 주입
+# KRX 비로그인 기본 모드 (2026.12.25 KRX Data Marketplace 통계 화면 비로그인 개방 반영)
 def load_credentials():
-    if os.environ.get("KRX_ID") and os.environ.get("KRX_PW"):
-        return
+    """비로그인 기본 모드: 잔존 KRX_ID/KRX_PW 환경변수를 제거하여 불필요한 로그인 요청을 차단합니다."""
+    os.environ.pop("KRX_ID", None)
+    os.environ.pop("KRX_PW", None)
 
-    # 1) .env 파일 시도
-    if 'ENV_PATH' in globals() and ENV_PATH.exists():
-        try:
-            with open(ENV_PATH, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line.startswith("KRX_ID="):
-                        os.environ["KRX_ID"] = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    elif line.startswith("KRX_PW="):
-                        os.environ["KRX_PW"] = line.split("=", 1)[1].strip().strip('"').strip("'")
-        except Exception as e:
-            print(f"[Auth] Error loading .env: {e}")
-
-    # 2) 로컬 텍스트 파일 시도
-    if (not os.environ.get("KRX_ID") or not os.environ.get("KRX_PW")) and not IS_SERVER:
-        if 'ALT_KEY_PATH' in globals() and ALT_KEY_PATH.exists():
-            try:
-                with open(ALT_KEY_PATH, "r", encoding="utf-8") as f:
-                    for line in f:
-                        line = line.strip()
-                        if line.startswith("ID :") or line.startswith("ID:"):
-                            os.environ["KRX_ID"] = line.split(":", 1)[1].strip()
-                        elif line.startswith("PW :") or line.startswith("PW:"):
-                            os.environ["KRX_PW"] = line.split(":", 1)[1].strip()
-            except Exception as e:
-                print(f"[Auth] Error loading alt key file: {e}")
-
-# PyKRX 인증 패치 (CD010 비밀번호 변경 연기 및 세션 안정화)
 def patch_pykrx():
-    try:
-        import pykrx.website.comm.auth as krx_auth
-        import requests as _req
-
-        orig_login = getattr(krx_auth, "login_krx", None)
-        if not orig_login:
-            return
-
-        def robust_login_krx(login_id: str, login_pw: str, session=None) -> bool:
-            if session is None:
-                session = _req.Session()
-
-            krx_auth.warmup_krx_session(session)
-            payload = {
-                "mbrNm": "",
-                "telNo": "",
-                "di": "",
-                "certType": "",
-                "mbrId": login_id,
-                "pw": login_pw,
-            }
-            headers = {"User-Agent": krx_auth.USER_AGENT, "Referer": krx_auth.LOGIN_PAGE}
-
-            try:
-                resp = session.post(krx_auth.LOGIN_URL, data=payload, headers=headers, timeout=15)
-                data = resp.json()
-            except Exception as e:
-                print(f"[KRX Auth] Login request failed: {e}")
-                return False
-
-            err_code = data.get("_error_code", "")
-
-            # CD010: 비밀번호 변경 연기
-            if err_code == "CD010":
-                try:
-                    postpone_url = "https://data.krx.co.kr/contents/MDC/COMS/client/postponePasswordChange.cmd"
-                    session.post(postpone_url, headers=headers, timeout=15)
-                    payload["skipDup"] = "Y"
-                    resp = session.post(krx_auth.LOGIN_URL, data=payload, headers=headers, timeout=15)
-                    data = resp.json()
-                    err_code = data.get("_error_code", "")
-                except Exception:
-                    pass
-
-            # CD011: 중복 로그인 방어 (skipDup)
-            if err_code == "CD011":
-                payload["skipDup"] = "Y"
-                try:
-                    resp = session.post(krx_auth.LOGIN_URL, data=payload, headers=headers, timeout=15)
-                    data = resp.json()
-                    err_code = data.get("_error_code", "")
-                except Exception:
-                    pass
-
-            return err_code == "CD001"
-
-        krx_auth.login_krx = robust_login_krx
-    except Exception:
-        pass
+    """비로그인 기본 모드: pykrx 로그인 패치 불필요 (하위호환 No-op)."""
+    pass
 
 _pykrx_loaded = False
 stock = None
 
 def ensure_pykrx_loaded():
-    """KRX 로그인이 필요한 모드(evening/dawn/all)에서만 지연 로딩하여 불필요한 KRX 로그인을 원천 차단합니다."""
+    """KRX 비로그인 모드로 pykrx를 지연 로딩합니다."""
     global _pykrx_loaded, stock
     if _pykrx_loaded and stock is not None:
         return stock
